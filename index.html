@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-wide>
+<html lang="en" data-wide>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -308,11 +308,11 @@
 <body>
   <div class="app">
     <div class="topbar">
-      <h1 class="title" id="appTitle">⚔️ 용칼 강화왕 300!</h1>
+      <h1 class="title" id="appTitle">⚔️ Blade King 300!</h1>
       <div class="top-btns">
         <select class="lang-sel" id="langSel" aria-label="Language">
+          <option value="en" selected>🇺🇸 EN</option>
           <option value="ko">🇰🇷 KO</option>
-          <option value="en">🇺🇸 EN</option>
           <option value="zh">🇨🇳 中文</option>
           <option value="ja">🇯🇵 日本語</option>
           <option value="es">🇪🇸 ES</option>
@@ -574,7 +574,7 @@
       const rds = (k, f) => { const v = localStorage.getItem(P + k); return v === null ? f : v; };
       const wr = (k, v) => localStorage.setItem(P + k, String(v));
 
-      let lang = rds("lang", "ko");
+      let lang = rds("lang", "en");
       let lv = Math.max(0, Math.min(MAX_LV, rd("lv", 0)));
       let cash = rd("cash", 1000);
       let score = rd("score", 0);
