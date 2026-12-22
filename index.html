@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>용칼 강화왕! 300 (Blade Upgrade)</title>
+  <style>
+    :root {
+      --bg: #18141c;
+      --panel: #261f2d;
+      --border: #524163;
+      --text: #fff9ec;
+      --muted: #cbbdd8;
+      --gold: #ffe033;
+      --red: #ff3b3b;
+      --green: #22f57c;
+      --cyan: #22e5ff;
+      --font-display: "Black Han Sans", "Jua", "Pretendard", system-ui, sans-serif;
+      --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #3d244f 0%, var(--bg) 68%);
+      color: var(--text); font-family: var(--font-body);
+    }
+
+    .app {
+      width: 100%; max-width: 560px; height: 100dvh; margin: 0 auto;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    }
+
+    /* Header */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
+    .title {
+      font-family: var(--font-display); font-size: 19px; color: var(--gold);
+      margin: 0; text-shadow: 2px 2px 0 #b91c1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .top-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .chip-btn, .lang-sel {
+      height: 34px; padding: 0 7px; border-radius: 9px;
+      border: 2px solid var(--gold); background: #2d1f3a; color: var(--text);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: 1.22fr 0.86fr 0.56fr 0.52fr; gap: 4px; flex-shrink: 0; }
+    .stat { background: var(--panel); border: 2px solid var(--border); border-radius: 10px; padding: 5px 6px; min-width: 0; }
+    .stat-k { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-v { font-family: var(--font-mono); font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v-cash { color: var(--green); }
+    .v-score { color: #ff7ae5; }
+    .v-gold { color: var(--gold); }
+    .v-best { color: var(--cyan); }
+
+    /* 8-Stage Tier Strip */
+    .tier-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; flex-shrink: 0; }
+    .t-pill {
+      text-align: center; font-size: 9px; font-weight: 900; padding: 4px 1px;
+      border-radius: 6px; background: #1e1824; color: #7a6c88; border: 1px solid #352a40;
+      white-space: nowrap; overflow: hidden;
+    }
+    .t-pill.done { color: #fff; background: #4a355c; border-color: #9e7cc2; }
+    .t-pill.cur {
+      color: #111; background: var(--gold); border-color: #fff;
+      box-shadow: 0 0 8px rgba(255,224,51,0.75); transform: scale(1.06);
+    }
+
+    /* Stage Arena */
+    .stage {
+      flex: 1; min-height: 0; position: relative;
+      border-radius: 18px; border: 4px solid var(--gold);
+      overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 8px 10px 9px;
+      background: #23192c;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.55);
+    }
+    .stage.shake { animation: hardShake 0.25s ease; }
+    .stage.explode { animation: boomShake 0.55s ease; }
+    @keyframes hardShake {
+      0%,100% { transform: translate(0,0); }
+      20% { transform: translate(-7px, 3px) rotate(-1.5deg); }
+      40% { transform: translate(7px,-3px) rotate(1.5deg); }
+      60% { transform: translate(-5px,-2px); }
+      80% { transform: translate(5px,2px); }
+    }
+    @keyframes boomShake {
+      0% { transform: scale(1) translate(0,0); }
+      12% { transform: scale(1.04) translate(-10px, 5px) rotate(-3deg); }
+      28% { transform: scale(0.97) translate(10px, -6px) rotate(3deg); }
+      48% { transform: scale(1.03) translate(-7px, 4px) rotate(-2deg); }
+      70% { transform: scale(0.99) translate(5px, -3px) rotate(1deg); }
+      100% { transform: scale(1) translate(0,0); }
+    }
+    .boom-flash {
+      position: absolute; inset: 0; z-index: 11; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, #fff7b2 0%, #ff6b00 35%, #dc2626 70%, rgba(0,0,0,0) 100%);
+      opacity: 0;
+    }
+    .boom-flash.show { animation: flashBoom 0.65s ease-out forwards; }
+    @keyframes flashBoom {
+      0% { opacity: 0.95; transform: scale(0.6); }
+      35% { opacity: 0.85; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.45); }
+    }
+
+    .stage-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .stage-top {
+      position: relative; z-index: 2; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      text-align: center;
+    }
+    .stage-top-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .lv-badge {
+      font-family: var(--font-display); font-size: 28px; line-height: 1;
+      color: var(--gold); text-shadow: 2px 2px 0 #b91c1c, -2px -2px 0 #000;
+    }
+    .sword-name {
+      font-family: var(--font-display); font-size: clamp(27px, 7.6vw, 35px); line-height: 1.08;
+      color: #fff200;
+      text-shadow:
+        -2px -2px 0 #b91c1c, 2px -2px 0 #b91c1c, -2px 2px 0 #b91c1c, 2px 2px 0 #b91c1c,
+        0 4px 0 #000, 0 0 12px rgba(255,224,51,0.55);
+      margin-top: 2px;
+      white-space: normal; word-break: keep-all; max-width: 100%;
+    }
+    .badges-r { display: flex; flex-direction: row; align-items: center; gap: 4px; flex-shrink: 0; }
+    .tier-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 900;
+      padding: 2px 8px; border-radius: 999px; color: #111; background: var(--gold); border: 2px solid #fff;
+    }
+    .dex-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; color: #fff; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.45);
+    }
+
+    .sword-box {
+      position: relative; z-index: 2; flex: 1; width: 100%; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sword-svg {
+      width: min(192px, 48vw); height: 100%; max-height: 162px;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.6));
+      animation: floatSword 2.1s ease-in-out infinite;
+    }
+    .bolt-anim {
+      animation: boltFlicker 0.55s steps(2, end) infinite;
+    }
+    .bolt-anim-fast {
+      animation: boltFlicker 0.28s steps(2, end) infinite;
+    }
+    @keyframes boltFlicker {
+      0% { opacity: 1; }
+      50% { opacity: 0.2; }
+      100% { opacity: 0.9; }
+    }
+    .spec-box {
+      position: relative; z-index: 2; width: 100%;
+      background: rgba(10, 7, 16, 0.9);
+      border: 2.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px 9px;
+      display: flex; flex-direction: column; gap: 3px;
+      text-align: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    }
+    .spec-line {
+      font-family: var(--font-mono); font-size: 13.5px; font-weight: 900; color: #ffe033;
+      line-height: 1.25; text-shadow: 1px 1px 0 #000;
+      white-space: normal; word-break: keep-all;
+    }
+    .enchant-line {
+      font-size: 14px; font-weight: 900; color: #38f2ff;
+      line-height: 1.25; text-shadow: 1px 1px 0 #000;
+      white-space: normal; word-break: keep-all;
+    }
+    @keyframes floatSword {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    .result-slot {
+      position: relative; z-index: 8; width: 100%; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; pointer-events: none;
+    }
+    .result-stamp {
+      padding: 2px 16px; border-radius: 11px;
+      font-family: var(--font-display); font-size: 22px; line-height: 1.15; white-space: nowrap;
+      border: 3px solid #fff;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+      opacity: 0; transform: scale(0.5);
+    }
+    .result-stamp.show { animation: stampPop 0.85s cubic-bezier(.15,1.3,.32,1) forwards; }
+    @keyframes stampPop {
+      0% { opacity: 0; transform: scale(0.5) rotate(-5deg); }
+      18% { opacity: 1; transform: scale(1.08) rotate(-2deg); }
+      72% { opacity: 1; transform: scale(1.0) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.04) rotate(0deg); }
+    }
+
+    .progress-box { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; gap: 3px; }
+    .prog-meta {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 #000;
+    }
+    .prog-track { height: 11px; background: #120e17; border-radius: 999px; border: 2px solid #fff; overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff5f6d, #ffc371, #ffe033, #22f57c); transition: width 0.2s ease; }
+
+    /* Odds Row */
+    .odds-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
+    .odd { background: var(--panel); border: 2px solid var(--border); border-radius: 9px; padding: 4px 2px; text-align: center; font-family: var(--font-mono); font-size: 10px; }
+    .odd b { display: block; font-size: 13px; }
+    .o-ok b { color: var(--green); }
+    .o-keep b { color: #e2e8f0; }
+    .o-down b { color: #fb923c; }
+    .o-brk b { color: var(--red); }
+
+    /* Protect Row */
+    .protect-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #2e2038; border: 2px solid #7e52a0; border-radius: 10px; padding: 5px 9px; flex-shrink: 0;
+    }
+    .prot-label { font-size: 11px; font-weight: 800; }
+    .prot-toggle { padding: 5px 10px; border-radius: 8px; border: 2px solid #fff; font-size: 11px; font-weight: 900; cursor: pointer; }
+    .prot-toggle.off { background: #3f334a; color: #cbbdd8; }
+    .prot-toggle.on { background: var(--cyan); color: #0b1920; }
+
+    /* Action Buttons */
+    .action-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 6px; flex-shrink: 0; }
+    .btn-upgrade {
+      height: 56px; border-radius: 13px; border: 3px solid #fff;
+      background: linear-gradient(180deg, #ffe94d 0%, #ff9900 60%, #ff4500 100%);
+      color: #1c0c00; font-family: var(--font-display); font-size: 19px;
+      box-shadow: 0 5px 0 #8a2300; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
+    }
+    .btn-upgrade:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a2300; }
+    .btn-upgrade small { font-family: var(--font-mono); font-size: 10px; font-weight: 900; }
+
+    .sub-btns { display: grid; grid-template-rows: 1fr 1fr; gap: 5px; }
+    .btn-sell, .btn-free { border-radius: 9px; border: 2px solid #fff; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+    .btn-sell { background: var(--green); color: #082012; }
+    .btn-free { background: #3b82f6; color: #fff; }
+
+    .particle { position: absolute; pointer-events: none; font-size: 21px; z-index: 9; animation: boom 0.7s ease-out forwards; }
+    @keyframes boom { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0; } }
+    .toast {
+      position: fixed; left: 50%; top: 52px; transform: translateX(-50%);
+      background: #111; color: var(--gold); border: 2px solid var(--gold);
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* GAME OVER Explosion Overlay */
+    .go-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(12, 4, 18, 0.86);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; backdrop-filter: blur(4px);
+    }
+    .go-overlay.show { display: flex; }
+    .go-card {
+      width: 100%; max-width: 360px;
+      background: radial-gradient(circle at 50% 25%, #5b1111 0%, #1d1024 72%);
+      border: 5px solid #ffe033; border-radius: 22px;
+      padding: 22px 18px; text-align: center;
+      box-shadow: 0 0 36px rgba(255, 69, 0, 0.75), 0 12px 28px rgba(0,0,0,0.75);
+      animation: goPop 0.35s cubic-bezier(.15,1.35,.32,1);
+    }
+    @keyframes goPop {
+      0% { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .go-title {
+      font-family: var(--font-display); font-size: 36px; line-height: 1.05;
+      color: #ffea00;
+      text-shadow: -2px -2px 0 #dc2626, 2px -2px 0 #dc2626, -2px 2px 0 #dc2626, 2px 2px 0 #dc2626, 0 4px 0 #000;
+      margin: 0 0 8px;
+    }
+    .go-sub { font-size: 14px; font-weight: 800; color: #fecaca; margin-bottom: 14px; word-break: keep-all; }
+    .go-score-box {
+      background: rgba(0,0,0,0.55); border: 2.5px solid #ffe033; border-radius: 14px;
+      padding: 12px; margin-bottom: 16px;
+    }
+    .go-score-k { font-size: 12px; font-weight: 800; color: #cbbdd8; letter-spacing: 1px; }
+    .go-score-v { font-family: var(--font-mono); font-size: 34px; font-weight: 900; color: #22f57c; text-shadow: 0 2px 0 #000; }
+    .go-best { font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: #38f2ff; margin-top: 4px; }
+    .go-btn {
+      width: 100%; height: 54px; border-radius: 14px; border: 3px solid #fff;
+      background: linear-gradient(180deg, #ffe94d 0%, #ff9900 65%, #ff4500 100%);
+      color: #1c0c00; font-family: var(--font-display); font-size: 22px;
+      box-shadow: 0 5px 0 #8a2300; cursor: pointer;
+    }
+    .go-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a2300; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <h1 class="title" id="appTitle">⚔️ 용칼 강화왕 300!</h1>
+      <div class="top-btns">
+        <select class="lang-sel" id="langSel" aria-label="Language">
+          <option value="ko">🇰🇷 KO</option>
+          <option value="en">🇺🇸 EN</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="es">🇪🇸 ES</option>
+          <option value="pt">🇧🇷 PT</option>
+        </select>
+        <button class="chip-btn" id="soundBtn" type="button">🔊</button>
+        <button class="chip-btn" id="resetBtn" type="button">🔄</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-k" id="kCash">보유 가상돈</div><div class="stat-v v-cash" id="cashVal">가상돈 1,000</div></div>
+      <div class="stat"><div class="stat-k" id="kScore">🏆 스코어</div><div class="stat-v v-score" id="scoreVal">0</div></div>
+      <div class="stat"><div class="stat-k" id="kTries">시도</div><div class="stat-v v-gold" id="tryVal">0</div></div>
+      <div class="stat"><div class="stat-k" id="kBest">최고</div><div class="stat-v v-best" id="bestVal">+0</div></div>
+    </div>
+
+    <div class="tier-strip" id="tierStrip"></div>
+
+    <section class="stage" id="stage">
+      <svg class="stage-bg-svg" id="stageBg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="boom-flash" id="boomFlash"></div>
+      <div class="stage-top">
+        <div class="stage-top-row">
+          <div class="lv-badge" id="lvBadge">+0</div>
+          <div class="badges-r">
+            <div class="tier-tag" id="tierTag">거지</div>
+            <div class="dex-tag" id="dexTag">칼 #1 / 300</div>
+          </div>
+        </div>
+        <div class="sword-name" id="swordName">거지칼</div>
+      </div>
+
+      <div class="result-slot">
+        <div class="result-stamp" id="resultStamp">성공!!</div>
+      </div>
+
+      <div class="sword-box">
+        <svg class="sword-svg" id="swordSvg" viewBox="0 0 220 220"></svg>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-line" id="specLine">⚔️ ATK 12 · CRIT 3% · SPD 1.0</div>
+        <div class="enchant-line" id="enchantLine">✨ 부여효과: 없음</div>
+      </div>
+
+      <div class="progress-box">
+        <div class="prog-meta">
+          <span id="progLeft">1 / 300</span>
+          <span id="progRight">다음: 보통칼</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+    </section>
+
+    <div class="odds-row">
+      <div class="odd o-ok"><span id="lblOk">성공</span><b id="oOk">95%</b></div>
+      <div class="odd o-keep"><span id="lblKeep">유지</span><b id="oKeep">5%</b></div>
+      <div class="odd o-down"><span id="lblDown">하락</span><b id="oDown">0%</b></div>
+      <div class="odd o-brk"><span id="lblBrk">파괴</span><b id="oBrk">0%</b></div>
+    </div>
+
+    <div class="protect-row">
+      <span class="prot-label" id="protLabel">🛡️ 방지권</span>
+      <button class="prot-toggle off" id="protBtn" type="button">OFF</button>
+    </div>
+
+    <div class="action-grid">
+      <button class="btn-upgrade" id="upgBtn" type="button">
+        <span id="upgTitle">🔨 강화하기!</span>
+        <small id="upgCost">비용: 가상돈 50</small>
+      </button>
+      <div class="sub-btns">
+        <button class="btn-sell" id="sellBtn" type="button">💰 판매</button>
+        <button class="btn-free" id="freeBtn" type="button">⛏️ 광산 알바</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="go-overlay" id="goOverlay">
+    <div class="go-card">
+      <div class="go-title" id="goTitle">💥 펑! 끝!!</div>
+      <div class="go-sub" id="goSub">칼이 터져서 도전이 끝났어요!</div>
+      <div class="go-score-box">
+        <div class="go-score-k" id="goScoreK">FINAL SCORE</div>
+        <div class="go-score-v" id="goScoreV">0</div>
+        <div class="go-best" id="goBestV">BEST: +0</div>
+      </div>
+      <button class="go-btn" id="goRetryBtn" type="button">🔄 다시 도전!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const MAX_LV = 299; // 0..299 = 300 unique swords!
+      const P = "blade_up_300_";
+
+      const I18N = {
+        ko: {
+          title: "⚔️ 용칼 강화왕 300!", cash: "보유 가상돈", cashPfx: "가상돈 ", tries: "강화 시도", best: "최고 기록",
+          ok: "성공", keep: "유지", down: "하락", brk: "파괴",
+          upg: "🔨 강화하기!", cost: (v) => `비용: 가상돈 ${v}`, sell: (v) => `💰 판매 (+${v})`, free: (v) => `⛏️ 알바 (+${v})`,
+          prot: (n, c) => `🛡️ 파괴방지권 ${n}장 (${c})`, swordIdx: (n) => `칼 #${n} / 300`,
+          next: (nm, lv) => `다음: ${nm} (+${lv})`, max: "🐉 최종 용칼 마스터! (300/300)",
+          stOk: "성공!! +1", stKeep: "유지...", stDown: "하락! -1", stBrk: "와장창 파괴!!", stSave: "방지권 세이브!",
+          stTier: (nm) => `${nm} 진화!!`, noCash: "가상돈 부족! 알바/판매를 눌러주세요!",
+          tiers: ["거지","보통","동","은","금","레전드","신화","용"],
+          tierNames: ["거지칼","보통칼","동칼","은칼","금칼","레전드칼","신화칼","용칼"],
+          tierSuffix: "등급", resetArm: "3초 내 한 번 더 누르면 초기화!", resetDone: "처음(#1)부터 다시 시작!",
+          sold: (lv, nm, v) => `💰 +${lv} ${nm} 판매! +${v}`,
+          mined: (v) => `⛏️ 광산 알바! +${v}`,
+          protBought: "🛡️ 방지권 구매 + ON!",
+          brokenMsg: "파괴되어 #1 거지칼로 돌아갔어요...",
+          tierMsg: (nm) => `🎉 ${nm} 돌파!!`
+        },
+        en: {
+          title: "⚔️ Blade King 300!", cash: "Virtual Cash", cashPfx: "Virtual ", tries: "Tries", best: "Best",
+          ok: "Success", keep: "Hold", down: "Drop", brk: "Break",
+          upg: "🔨 UPGRADE!", cost: (v) => `Cost: $${v}`, sell: (v) => `💰 Sell (+$${v})`, free: (v) => `⛏️ Mine (+$${v})`,
+          prot: (n, c) => `🛡️ Shield ×${n} ($${c})`, swordIdx: (n) => `Blade #${n}/300`,
+          next: (nm, lv) => `Next: ${nm} (+${lv})`, max: "🐉 DRAGON MASTER! (300/300)",
+          stOk: "SUCCESS! +1", stKeep: "HOLD...", stDown: "DROP! -1", stBrk: "SHATTERED!!", stSave: "SHIELD SAVED!",
+          stTier: (nm) => `${nm}!!`, noCash: "Low cash! Mine or Sell!",
+          tiers: ["Junk","Basic","Bronze","Silver","Gold","Legend","Mythic","Dragon"],
+          tierNames: ["Junk Blade","Iron Blade","Bronze Blade","Silver Blade","Gold Blade","Legend Blade","Mythic Blade","Dragon Blade"],
+          tierSuffix: "Tier", resetArm: "Tap again in 3s to reset!", resetDone: "Reset to Blade #1!",
+          sold: (lv, nm, v) => `💰 Sold +${lv} ${nm}! +$${v}`,
+          mined: (v) => `⛏️ Mined +$${v}!`,
+          protBought: "🛡️ Shield bought + ON!",
+          brokenMsg: "Broken! Back to Blade #1...",
+          tierMsg: (nm) => `🎉 ${nm} UNLOCKED!`
+        },
+        zh: {
+          title: "⚔️ 龙剑强化王 300!", cash: "虚拟金币", cashPfx: "虚拟 ", tries: "尝试", best: "最高",
+          ok: "成功", keep: "保持", down: "下降", brk: "破碎",
+          upg: "🔨 强化!", cost: (v) => `费用: ${v}`, sell: (v) => `💰 出售 (+${v})`, free: (v) => `⛏️ 挖矿 (+${v})`,
+          prot: (n, c) => `🛡️ 保护券 ${n}张 (${c})`, swordIdx: (n) => `剑 #${n}/300`,
+          next: (nm, lv) => `下阶: ${nm} (+${lv})`, max: "🐉 终极龙剑大师!",
+          stOk: "成功! +1", stKeep: "保持...", stDown: "下降! -1", stBrk: "彻底破碎!", stSave: "保护券生效!",
+          stTier: (nm) => `${nm} 进化!`, noCash: "金币不足！去挖矿吧！",
+          tiers: ["破烂","普通","青铜","白银","黄金","传说","神话","龙剑"],
+          tierNames: ["破烂刀","普通铁剑","青铜剑","白银剑","黄金剑","传说神剑","神话巨剑","终极龙剑"],
+          tierSuffix: "阶", resetArm: "3秒内再按一次重置!", resetDone: "已重置到#1!",
+          sold: (lv, nm, v) => `💰 出售 +${lv} ${nm}! +${v}`,
+          mined: (v) => `⛏️ 挖矿 +${v}!`,
+          protBought: "🛡️ 保护券已开启!",
+          brokenMsg: "碎掉了…回到#1破烂刀!",
+          tierMsg: (nm) => `🎉 突破 ${nm}!`
+        },
+        ja: {
+          title: "⚔️ 龍剣強化王 300!", cash: "仮想マネー", cashPfx: "仮想 ", tries: "強化数", best: "最高",
+          ok: "成功", keep: "維持", down: "低下", brk: "破壊",
+          upg: "🔨 強化する!", cost: (v) => `費用: ${v}`, sell: (v) => `💰 売却 (+${v})`, free: (v) => `⛏️ 採掘 (+${v})`,
+          prot: (n, c) => `🛡️ 保護券 ${n}枚 (${c})`, swordIdx: (n) => `剣 #${n}/300`,
+          next: (nm, lv) => `次: ${nm} (+${lv})`, max: "🐉 究極龍剣マスター!",
+          stOk: "成功!! +1", stKeep: "維持...", stDown: "低下! -1", stBrk: "破壊された!!", stSave: "保護券セーブ!",
+          stTier: (nm) => `${nm} 進化!!`, noCash: "資金不足！採掘/売却してね",
+          tiers: ["ボロ","普通","銅","銀","金","伝説","神話","龍"],
+          tierNames: ["ボロ剣","普通の剣","銅の剣","銀の剣","金の剣","伝説の剣","神話の剣","龍の剣"],
+          tierSuffix: "級", resetArm: "3秒以内にもう一度で初期化", resetDone: "#1から再スタート!",
+          sold: (lv, nm, v) => `💰 +${lv} ${nm} 売却 +${v}`,
+          mined: (v) => `⛏️ 採掘 +${v}!`,
+          protBought: "🛡️ 保護券購入 + ON!",
+          brokenMsg: "壊れて#1に戻りました…",
+          tierMsg: (nm) => `🎉 ${nm} 到達!!`
+        },
+        es: {
+          title: "⚔️ ¡Rey Espada 300!", cash: "Dinero Virtual", cashPfx: "Virtual ", tries: "Intentos", best: "Récord",
+          ok: "Éxito", keep: "Igual", down: "Baja", brk: "Rompe",
+          upg: "🔨 ¡MEJORAR!", cost: (v) => `Costo: $${v}`, sell: (v) => `💰 Vender (+$${v})`, free: (v) => `⛏️ Mina (+$${v})`,
+          prot: (n, c) => `🛡️ Escudo ×${n} ($${c})`, swordIdx: (n) => `Espada #${n}/300`,
+          next: (nm, lv) => `Sig: ${nm} (+${lv})`, max: "🐉 ¡MAESTRO DRAGÓN!",
+          stOk: "¡ÉXITO! +1", stKeep: "IGUAL...", stDown: "¡BAJA! -1", stBrk: "¡ROTA!", stSave: "¡ESCUDO!",
+          stTier: (nm) => `¡${nm}!`, noCash: "¡Sin dinero! Mina o vende.",
+          tiers: ["Chatarra","Básica","Bronce","Plata","Oro","Leyenda","Mítica","Dragón"],
+          tierNames: ["Chatarra","Espada Hierro","Espada Bronce","Espada Plata","Espada Oro","Espada Leyenda","Espada Mítica","Espada Dragón"],
+          tierSuffix: "Nivel", resetArm: "Pulsa otra vez en 3s!", resetDone: "¡Reinicio a #1!",
+          sold: (lv, nm, v) => `💰 +${lv} ${nm} +$${v}`,
+          mined: (v) => `⛏️ +$${v}!`,
+          protBought: "🛡️ ¡Escudo activo!",
+          brokenMsg: "¡Rota! Vuelve a #1...",
+          tierMsg: (nm) => `🎉 ¡${nm}!`
+        },
+        pt: {
+          title: "⚔️ Rei Espada 300!", cash: "Dinheiro Virtual", cashPfx: "Virtual ", tries: "Tentat.", best: "Recorde",
+          ok: "Sucesso", keep: "Manter", down: "Cair", brk: "Quebra",
+          upg: "🔨 MELHORAR!", cost: (v) => `Custo: $${v}`, sell: (v) => `💰 Vender (+$${v})`, free: (v) => `⛏️ Mina (+$${v})`,
+          prot: (n, c) => `🛡️ Escudo ×${n} ($${c})`, swordIdx: (n) => `Espada #${n}/300`,
+          next: (nm, lv) => `Próx: ${nm} (+${lv})`, max: "🐉 MESTRE DRAGÃO!",
+          stOk: "SUCESSO! +1", stKeep: "MANTEVE...", stDown: "CAIU! -1", stBrk: "QUEBROU!", stSave: "ESCUDO!",
+          stTier: (nm) => `${nm}!`, noCash: "Sem grana! Mine ou venda.",
+          tiers: ["Sucata","Básica","Bronze","Prata","Ouro","Lenda","Mítica","Dragão"],
+          tierNames: ["Sucata","Espada Ferro","Espada Bronze","Espada Prata","Espada Ouro","Espada Lenda","Espada Mítica","Espada Dragão"],
+          tierSuffix: "Nível", resetArm: "Toque de novo em 3s!", resetDone: "Reiniciado para #1!",
+          sold: (lv, nm, v) => `💰 +${lv} ${nm} +$${v}`,
+          mined: (v) => `⛏️ +$${v}!`,
+          protBought: "🛡️ Escudo ativo!",
+          brokenMsg: "Quebrou! Volta para #1...",
+          tierMsg: (nm) => `🎉 ${nm}!`
+        }
+      };
+
+      const TIER_META = [
+        { id: "beggar",  min: 0,   max: 37,  c1: "#4b4139", c2: "#877767", ray: "#b8a898", badge: "#a8a29e" },
+        { id: "normal",  min: 38,  max: 74,  c1: "#334155", c2: "#64748b", ray: "#cbd5e1", badge: "#e2e8f0" },
+        { id: "bronze",  min: 75,  max: 112, c1: "#78350f", c2: "#d97706", ray: "#fcd34d", badge: "#f59e0b" },
+        { id: "silver",  min: 113, max: 149, c1: "#1e3a5f", c2: "#38bdf8", ray: "#e0f2fe", badge: "#7dd3fc" },
+        { id: "gold",    min: 150, max: 187, c1: "#b91c1c", c2: "#facc15", ray: "#fef08a", badge: "#facc15" },
+        { id: "legend",  min: 188, max: 224, c1: "#581c87", c2: "#e879f9", ray: "#f5d0fe", badge: "#f0abfc" },
+        { id: "mythic",  min: 225, max: 262, c1: "#ff0080", c2: "#00f5d4", ray: "#ffff00", badge: "#00f5d4" },
+        { id: "dragon",  min: 263, max: 299, c1: "#991b1b", c2: "#ff6b00", ray: "#ffe033", badge: "#ff5500" }
+      ];
+
+      // 300 UNHINGED, absurd, laugh-out-loud blade names (6 languages!)
+      const ADJ = {
+        ko: [
+          "바퀴벌레울리는","모기귀싸대기","방구참다터진","라면국물쏟은","배고파미친","지각해서뛰는","월요일없애는","등짝터지는","사장님뒷담","치킨뼈발골",
+          "김치싸대기","새벽에주운","양말구멍난","할머니베개밑","똥밟고화난","코딱지장인의","변기뚫다나온","전남친뒷통수","똥침장인의","웃다가실신",
+          "용엉덩이때린","번개맞고춤춘","우주변기뚫는","지구반갈죽","마왕코털뽑는","드래곤놀리다","신화급방귀","초전설개그","태양계구이","완전정신나간"
+        ],
+        en: [
+          "Roach-Crying","Mosquito-Slap","Held-Fart-Boom","Spilled-Ramen","Hangry-Maniac","Running-Late","Monday-Killer","Mom-Slap-3000","Boss-Gossip","Chicken-Bone",
+          "Kimchi-Slap","Found-At-3AM","Hole-In-Sock","Grandma-Stash","Stepped-In-Poo","Booger-Master","Toilet-Hero","Ex-Bonker","Butt-Poke-Pro","Laugh-Faint",
+          "Dragon-Spank","Bolt-Dancing","Space-Plunger","Earth-Chopper","Demon-Nosehair","Dragon-Troll","Mythic-Toot","Ultra-Goofy","Sun-Roasting","Totally-Unhinged"
+        ],
+        zh: [
+          "打哭蟑螂","扇蚊子脸","憋屁炸裂","洒汤泡面","饿到发疯","迟到狂奔","消灭周一","老妈暴击","吐槽老板","啃鸡骨头",
+          "泡菜拍脸","半夜捡的","破洞袜子","奶奶枕底","踩屎暴怒","鼻屎大师","马桶捞出","专打前任","千年杀王","笑到晕倒",
+          "拍龙屁股","雷劈热舞","通宇宙厕所","劈开地球","拔魔王鼻毛","戏弄恶龙","神话臭屁","超传说沙雕","烤太阳系","彻底疯魔"
+        ],
+        ja: [
+          "ゴキブリ泣かせ","蚊ビンタ","オナラ爆発","汁こぼし","腹ペコ狂い","遅刻ダッシュ","月曜消去","母の鉄拳","上司陰口","チキン骨",
+          "キムチビンタ","深夜拾い","穴あき靴下","婆ちゃん枕下","ウンチ踏み","鼻くそ匠","便器出身","元彼ボコり","カンチョー神","笑い気絶",
+          "龍ケツ叩き","雷ダンス","宇宙スッポン","地球真っ二つ","魔王鼻毛抜き","龍イタズラ","神話オナラ","超伝説バカ","太陽系焼き","完全狂気"
+        ],
+        es: [
+          "Llora-Cucaracha","Cachetada-Mosquito","Pedo-Explotado","Sopa-Tirada","Hambre-Loca","Corre-Tarde","Mata-Lunes","Chancla-Fatal","Chisme-Jefe","Hueso-Pollo",
+          "Kimchi-Bofetada","De-Las-3AM","Calcetín-Roto","Bajo-Almohada","Pisó-Caca","Maestro-Moco","Salió-Del-Baño","Anti-Ex","Pica-Trasero","Risa-Desmayo",
+          "Nalga-Dragón","Baila-Rayo","Destapa-Cosmos","Parte-Tierra","Depila-Demonio","Trolea-Dragón","Pedo-Mítico","Ultra-Payaso","Asa-Soles","100%-Loca"
+        ],
+        pt: [
+          "Chora-Barata","Tapa-Mosquito","Peido-Explodido","Sopa-Derramada","Fome-Maluca","Corre-Atraso","Mata-Segunda","Chinelo-Fatal","Fofoca-Chefe","Osso-Frango",
+          "Kimchi-Tapa","Achado-3AM","Meia-Furada","Vovó-Guardou","Pisou-No-Cocô","Mestre-Meleca","Veio-Do-Vaso","Anti-Ex","Zoa-Geral","Rir-Desmaiar",
+          "Tapa-No-Dragão","Dança-Raio","Desentope-Sol","Racha-Terra","Pelo-Do-Demo","Zoa-Dragão","Peido-Mítico","Ultra-Palhaço","Assa-Sol","Total-Maluca"
+        ]
+      };
+      const FORM = {
+        ko: ["파리채칼","대파대검","뚫어뻥검","뒤집개검","생선뼈검","국자도끼","슬리퍼검","젓가락검","개웃긴톱날","용방구대검"],
+        en: ["Fly-Swatter","Mega-Onion","Plunger-Blade","Spatula-Axe","Fishbone","Soup-Ladle","Slipper-Sword","Chopstick","Goofy-Saw","Dragon-Fart"],
+        zh: ["苍蝇拍","大葱巨剑","皮搋子剑","锅铲神剑","鱼骨大剑","汤勺战斧","拖鞋圣剑","筷子长剑","沙雕锯刃","龙屁巨剑"],
+        ja: ["ハエ叩き","長ネギ大剣","スッポン剣","フライ返し","魚骨大剣","おたま斧","スリッパ剣","お箸の剣","爆笑ノコ剣","龍オナラ剣"],
+        es: ["Matamoscas","Cebolla-X","Destapador","Espátula","Espina-Pro","Cucharón","Chancla-X","Palillo","Sierra-Loca","Pedo-Dragón"],
+        pt: ["Raquete-X","Cebola-Pro","Desentup.","Espátula","Espinha","Concha-X","Chinelo-X","Hashi-Pro","Serra-Zoa","Peido-Dragão"]
+      };
+
+      const rd = (k, f) => { const v = localStorage.getItem(P + k); return v === null ? f : (Number.isFinite(Number(v)) ? Number(v) : f); };
+      const rds = (k, f) => { const v = localStorage.getItem(P + k); return v === null ? f : v; };
+      const wr = (k, v) => localStorage.setItem(P + k, String(v));
+
+      let lang = rds("lang", "ko");
+      let lv = Math.max(0, Math.min(MAX_LV, rd("lv", 0)));
+      let cash = rd("cash", 1000);
+      let score = rd("score", 0);
+      let tries = rd("tries", 0);
+      let best = rd("best", 0);
+      let prot = rd("prot", 3);
+      let useProt = rd("use_prot", 0) === 1;
+      let soundOn = rd("sound", 1) === 1;
+
+      const $ = (id) => document.getElementById(id);
+
+      function tierIdx(level) { return Math.max(0, TIER_META.findIndex((t) => level >= t.min && level <= t.max)); }
+      function tierOf(level) { return TIER_META[tierIdx(level)] || TIER_META[0]; }
+      function swordName(level) {
+        const aList = ADJ[lang] || ADJ.ko;
+        const fList = FORM[lang] || FORM.ko;
+        const a = aList[Math.floor(level / 10) % aList.length];
+        const f = fList[level % fList.length];
+        return `${a} ${f}`;
+      }
+      function upgCost(level) { return Math.round(45 * Math.pow(1.03, level)); }
+      function sellValue(level) { return level === 0 ? 15 : Math.round(80 * Math.pow(1.046, level)); }
+      function protPrice(level) { return Math.max(250, Math.round(upgCost(level) * 2.1)); }
+      function getOdds(level) {
+        if (level >= MAX_LV) return { ok: 0, keep: 100, down: 0, brk: 0 };
+        if (level < 150) {
+          // 0~149 (Sword #1~#150): 100% SAFE ZONE — zero break, zero random boom!
+          const ok = Math.max(66, Math.round(97 - level * 0.2));
+          const down = level < 80 ? 0 : Math.min(10, Math.round((level - 75) * 0.12));
+          const keep = Math.max(0, 100 - ok - down);
+          return { ok, keep, down, brk: 0 };
+        }
+        // 150~299 (Sword #151~#300): thrill zone — winnable all the way to 300!
+        const ok = Math.max(40, Math.round(66 - (level - 150) * 0.17));
+        const brk = Math.min(11, Math.max(1, Math.round(1 + (level - 150) * 0.068)));
+        const down = Math.min(18, Math.round(8 + (level - 150) * 0.065));
+        const keep = Math.max(0, 100 - ok - down - brk);
+        return { ok, keep, down, brk };
+      }
+
+      let audioCtx = null;
+      function ctx() {
+        if (!soundOn) return null;
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        if (!audioCtx) audioCtx = new C();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function sfx(type) {
+        const a = ctx(); if (!a) return;
+        const t = a.currentTime;
+        const playNoise = (dur, filterFreq, vol) => {
+          const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.8);
+          const src = a.createBufferSource(), flt = a.createBiquadFilter(), g = a.createGain();
+          src.buffer = buf; flt.type = "lowpass"; flt.frequency.setValueAtTime(filterFreq, t);
+          flt.frequency.exponentialRampToValueAtTime(120, t + dur);
+          g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(flt).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
+        };
+        if (type === "ok") {
+          // Metallic anvil CLANG + happy sparkle chime
+          [[1380, 0.08, "square", 0.04], [690, 0.09, "triangle", 0.08], [523, 0.06, "triangle", 0.09], [659, 0.06, "triangle", 0.09], [784, 0.14, "triangle", 0.1]].forEach(([f, d, w, v], i) => {
+            const o = a.createOscillator(), g = a.createGain(), st = t + i * 0.04;
+            o.type = w; o.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.001, st); g.gain.exponentialRampToValueAtTime(v, st + 0.01); g.gain.exponentialRampToValueAtTime(0.001, st + d);
+            o.connect(g).connect(a.destination); o.start(st); o.stop(st + d + 0.02);
+          });
+          return;
+        }
+        if (type === "tier") {
+          // Big arcade fanfare + thunder sparkle!
+          playNoise(0.28, 2200, 0.09);
+          [[523, 0.09, "triangle"], [659, 0.09, "triangle"], [784, 0.09, "triangle"], [1046, 0.16, "square"], [1318, 0.28, "triangle"]].forEach(([f, d, w], i) => {
+            const o = a.createOscillator(), g = a.createGain(), st = t + i * 0.065;
+            o.type = w; o.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.001, st); g.gain.exponentialRampToValueAtTime(0.11, st + 0.015); g.gain.exponentialRampToValueAtTime(0.001, st + d);
+            o.connect(g).connect(a.destination); o.start(st); o.stop(st + d + 0.02);
+          });
+          return;
+        }
+        if (type === "keep") {
+          // Goofy cartoon boing!
+          const o = a.createOscillator(), g = a.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(210, t);
+          o.frequency.exponentialRampToValueAtTime(380, t + 0.08);
+          o.frequency.exponentialRampToValueAtTime(220, t + 0.2);
+          g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.24);
+          return;
+        }
+        if (type === "down") {
+          // Sad trombone wah-wah-wah~
+          [[260, 0.14], [220, 0.14], [175, 0.28]].forEach(([f, d], i) => {
+            const o = a.createOscillator(), g = a.createGain(), st = t + i * 0.13;
+            o.type = "sawtooth"; o.frequency.setValueAtTime(f, st);
+            if (i === 2) o.frequency.exponentialRampToValueAtTime(115, st + d);
+            g.gain.setValueAtTime(0.001, st); g.gain.exponentialRampToValueAtTime(0.08, st + 0.02); g.gain.exponentialRampToValueAtTime(0.001, st + d);
+            o.connect(g).connect(a.destination); o.start(st); o.stop(st + d + 0.02);
+          });
+          return;
+        }
+        if (type === "brk") {
+          // Huge KA-BOOM explosion + bass drop!
+          playNoise(0.62, 1800, 0.28);
+          const o = a.createOscillator(), g = a.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.52);
+          g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+          o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.58);
+          return;
+        }
+        if (type === "fart") {
+          // Cheeky dragon-fart buzzer!
+          const o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), flt = a.createBiquadFilter(), g = a.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(92, t); o.frequency.linearRampToValueAtTime(64, t + 0.28);
+          lfo.frequency.setValueAtTime(22, t); lg.gain.setValueAtTime(18, t);
+          flt.type = "bandpass"; flt.frequency.setValueAtTime(240, t); flt.Q.setValueAtTime(2.5, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+          lfo.connect(lg).connect(o.frequency);
+          o.connect(flt).connect(g).connect(a.destination);
+          o.start(t); lfo.start(t); o.stop(t + 0.32); lfo.stop(t + 0.32);
+          return;
+        }
+        if (type === "coin") {
+          // Crisp double cha-ching!
+          [[1175, 0.07], [1568, 0.16]].forEach(([f, d], i) => {
+            const o = a.createOscillator(), g = a.createGain(), st = t + i * 0.055;
+            o.type = "sine"; o.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.001, st); g.gain.exponentialRampToValueAtTime(0.11, st + 0.01); g.gain.exponentialRampToValueAtTime(0.001, st + d);
+            o.connect(g).connect(a.destination); o.start(st); o.stop(st + d + 0.02);
+          });
+        }
+      }
+
+      function toast(msg) {
+        const el = $("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1600);
+      }
+      function stamp(text, bg) {
+        const el = $("resultStamp"); el.textContent = text; el.style.background = bg;
+        el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+      }
+      function boom(emojis, count = 12) {
+        const st = $("stage");
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("div"); p.className = "particle"; p.textContent = emojis[i % emojis.length];
+          const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 105;
+          p.style.left = "50%"; p.style.top = "48%";
+          p.style.setProperty("--dx", `${Math.cos(a) * d}px`);
+          p.style.setProperty("--dy", `${Math.sin(a) * d - 14}px`);
+          st.appendChild(p); setTimeout(() => p.remove(), 720);
+        }
+      }
+
+      // Procedural 300-unique COMEDY sword SVG generator!
+      function bladeShape(style, color, strokeColor, hilt) {
+        const sw = 3.2;
+        switch (style) {
+          case 0: // Fly Swatter (파리채!)
+            return `<rect x="106" y="88" width="8" height="54" fill="${hilt}" stroke="${strokeColor}" stroke-width="2"/><rect x="82" y="20" width="56" height="72" rx="10" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/><line x1="94" y1="22" x2="94" y2="90" stroke="#111" stroke-width="2"/><line x1="110" y1="22" x2="110" y2="90" stroke="#111" stroke-width="2"/><line x1="126" y1="22" x2="126" y2="90" stroke="#111" stroke-width="2"/><line x1="84" y1="42" x2="136" y2="42" stroke="#111" stroke-width="2"/><line x1="84" y1="62" x2="136" y2="62" stroke="#111" stroke-width="2"/><line x1="84" y1="80" x2="136" y2="80" stroke="#111" stroke-width="2"/>`;
+          case 1: // Giant Green Onion (대파검!)
+            return `<rect x="98" y="88" width="24" height="54" rx="8" fill="#f5f5dc" stroke="${strokeColor}" stroke-width="${sw}"/><path d="M98,90 L88,24 L106,30 L110,12 L116,32 L132,22 L122,90 Z" fill="#22c55e" stroke="${strokeColor}" stroke-width="${sw}"/>`;
+          case 2: // Plunger Sword (뚫어뻥검!)
+            return `<rect x="104" y="64" width="12" height="78" fill="#d97706" stroke="${strokeColor}" stroke-width="2.5"/><path d="M74,66 Q110,10 146,66 Z" fill="#ef4444" stroke="${strokeColor}" stroke-width="${sw}"/><rect x="70" y="62" width="80" height="9" rx="4" fill="#b91c1c" stroke="${strokeColor}" stroke-width="2"/>`;
+          case 3: // Spatula (뒤집개검!)
+            return `<rect x="105" y="90" width="10" height="52" fill="${hilt}" stroke="${strokeColor}" stroke-width="2"/><polygon points="86,24 134,24 128,90 92,90" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/><rect x="96" y="38" width="6" height="36" rx="2" fill="#18141c"/><rect x="118" y="38" width="6" height="36" rx="2" fill="#18141c"/>`;
+          case 4: // Fishbone Sword (생선뼈검!)
+            return `<circle cx="110" cy="30" r="16" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/><circle cx="105" cy="27" r="3" fill="#111"/><line x1="110" y1="46" x2="110" y2="140" stroke="${color}" stroke-width="9"/><line x1="84" y1="68" x2="136" y2="68" stroke="${color}" stroke-width="6"/><line x1="88" y1="90" x2="132" y2="90" stroke="${color}" stroke-width="6"/><line x1="92" y1="112" x2="128" y2="112" stroke="${color}" stroke-width="6"/>`;
+          case 5: // Ladle (국자검!)
+            return `<rect x="105" y="66" width="10" height="76" fill="${color}" stroke="${strokeColor}" stroke-width="2.5"/><path d="M78,42 Q110,82 142,42 Q142,20 110,20 Q78,20 78,42 Z" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/><ellipse cx="110" cy="36" rx="22" ry="9" fill="#1e293b" opacity="0.45"/>`;
+          case 6: // Slipper Blade (슬리퍼검!)
+            return `<rect x="106" y="96" width="8" height="46" fill="${hilt}" stroke="${strokeColor}" stroke-width="2"/><ellipse cx="110" cy="58" rx="28" ry="44" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/><path d="M84,56 Q110,36 136,56 L136,74 Q110,56 84,74 Z" fill="#fff" opacity="0.7" stroke="${strokeColor}" stroke-width="2"/>`;
+          case 7: // Giant Chopstick (젓가락검!)
+            return `<polygon points="103,14 111,14 114,140 100,140" fill="${color}" stroke="${strokeColor}" stroke-width="2.6"/><polygon points="116,22 123,22 121,140 112,140" fill="#fbbf24" stroke="${strokeColor}" stroke-width="2.4"/>`;
+          case 8: // Jagged Sawblade (톱날대검!)
+            return `<polygon points="110,16 124,42 134,54 118,68 134,84 118,98 134,114 118,128 124,140 94,140 94,42" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/>`;
+          default: // Dragon Fart Fang (용방구칼!)
+            return `<path d="M110,10 Q146,48 128,112 L134,140 L86,140 L94,96 Q76,52 110,10 Z" fill="${color}" stroke="${strokeColor}" stroke-width="${sw}"/><text x="128" y="48" font-size="22">💨</text><circle cx="110" cy="74" r="7" fill="#ffe033" stroke="#fff" stroke-width="2"/>`;
+        }
+      }
+
+      function renderBgSVG(tier, level) {
+        const rayCount = 12 + (level % 6) * 2;
+        const rotOffset = (level * 17) % 360;
+        let rays = "";
+        for (let i = 0; i < rayCount; i++) {
+          const a = ((i / rayCount) * 360 + rotOffset) * Math.PI / 180;
+          const a2 = a + Math.PI / (rayCount * 1.4);
+          rays += `<polygon points="200,155 ${(200+Math.cos(a)*330).toFixed(0)},${(155+Math.sin(a)*330).toFixed(0)} ${(200+Math.cos(a2)*330).toFixed(0)},${(155+Math.sin(a2)*330).toFixed(0)}" fill="${tier.ray}" opacity="0.22"/>`;
+        }
+        $("stageBg").innerHTML = `<defs><radialGradient id="sb" cx="50%" cy="48%" r="72%"><stop offset="0%" stop-color="${tier.c2}"/><stop offset="100%" stop-color="${tier.c1}"/></radialGradient></defs><rect width="400" height="320" fill="url(#sb)"/>${rays}<circle cx="200" cy="155" r="76" fill="${tier.ray}" opacity="0.2"/>`;
+      }
+
+      const ENCHANTS = {
+        ko: [
+          "파리 잘잡힘 (+999%)", "모기 전멸 오라!", "등짝 스매싱 치명타!", "라면 면발 절대 안 불음",
+          "상사 잔소리 음소거!", "알람 소리 대신 울림", "배고플 때 10% 더 셈", "방귀 냄새 디버프 +30%",
+          "치킨 무 자동 리필!", "김치 국물 100% 방어", "화장실 급할 때 공속×2", "보스가 웃다가 쓰러짐!",
+          "똥침 관통 데미지 +88%!", "번개 방구 2연쇄!", "드래곤 트림 (화면 흔들림!)", "용의 방구 (적 5초 기절 + 우주 폭발!!)"
+        ],
+        en: [
+          "Flies fear you (+999%)", "Mosquito extinction aura!", "Mom's Slipper CRIT!", "Noodles never get soggy",
+          "Mutes boss lecturing!", "Wakes you up instantly", "Stronger when hangry", "Stinky fart debuff +30%",
+          "Free extra pickles!", "Soup-splash shield 100%", "Speed ×2 when rushing", "Boss dies laughing!",
+          "Butt-Poke Pierce +88%!", "Thunder Fart ×2!", "Dragon Burp (screen shake!)", "DRAGON FART (5s stun + cosmic boom!)"
+        ],
+        zh: [
+          "打苍蝇超准 (+999%)", "灭蚊光环!", "老妈拖鞋暴击!", "泡面绝对不坨",
+          "老板唠叨静音!", "自带闹钟叫醒", "越饿越强 +10%", "臭屁减速 +30%",
+          "炸鸡配菜自动续", "防溅汤 100%", "急着上厕所攻速×2", "BOSS笑到倒下!",
+          "千年杀穿透 +88%!", "雷电臭屁 ×2!", "巨龙打嗝(震屏!)", "龙之臭屁(全屏眩晕5秒!)"
+        ],
+        ja: [
+          "ハエめっちゃ取れる!", "蚊を絶滅させる!", "母のスリッパ会心!", "ラーメン絶対伸びない",
+          "上司の説教ミュート!", "目覚まし代わりになる", "腹ペコ時 +10%強い", "オナラ臭デバフ +30%",
+          "漬物おかわり無料", "汁飛びガード 100%", "トイレ急ぐ時 速度×2", "ボスが笑って気絶!",
+          "カンチョー貫通 +88%!", "雷オナラ ×2!", "龍のゲップ(画面揺れ!)", "龍のオナラ(5秒気絶+大爆発!)"
+        ],
+        es: [
+          "¡Caza moscas +999%!", "Aura antimosquito", "¡Crítico de chancla!", "Fideos nunca pasados",
+          "Silencia al jefe", "Alarma incorporada", "Más fuerte con hambre", "Olor a pedo +30%",
+          "¡Encurtidos gratis!", "Escudo anti-sopa 100%", "Velocidad ×2 al correr", "¡Jefe muere de risa!",
+          "¡Golpe cómico +88%!", "¡Pedo rayo ×2!", "¡Eructo dragón!", "¡PEDO DE DRAGÓN (5s stun)!"
+        ],
+        pt: [
+          "Mata mosca +999%!", "Aura anti-mosquito", "Crítico de chinelo!", "Miojo nunca empapa",
+          "Silencia o chefe", "Despertador embutido", "Mais forte com fome", "Cheiro de peido +30%",
+          "Brinde extra grátis!", "Escudo anti-sopa 100%", "Velocidade ×2 na pressa", "Chefe morre de rir!",
+          "Perfuração zoeira +88%!", "Peido raio ×2!", "Arroto dragão!", "PEIDO DO DRAGÃO (5s stun)!"
+        ]
+      };
+      const ENCH_LABEL = { ko: "부여효과", en: "Effect", zh: "附魔效果", ja: "付与効果", es: "Efecto", pt: "Efeito" };
+
+      function calcStats(level) {
+        const atk = Math.round(12 * Math.pow(1.036, level));
+        const crit = Math.min(95, Math.round(3 + level * 0.31));
+        const spd = (1.0 + level * 0.008).toFixed(2);
+        return { atk, crit, spd };
+      }
+
+      function buildLightningSVG(ti, level) {
+        if (ti <= 0 && level < 25) return "";
+        const configs = {
+          0: { n: 1, col: "#fde68a", w: 2, cls: "bolt-anim" },
+          1: { n: 1, col: "#93c5fd", w: 2.3, cls: "bolt-anim" },
+          2: { n: 2, col: "#fcd34d", w: 2.8, cls: "bolt-anim" },
+          3: { n: 2, col: "#38bdf8", w: 3.2, cls: "bolt-anim" },
+          4: { n: 3, col: "#ffe033", w: 3.6, cls: "bolt-anim" },
+          5: { n: 4, col: "#f0abfc", w: 4.0, cls: "bolt-anim-fast" },
+          6: { n: 5, col: "#00f5d4", w: 4.4, cls: "bolt-anim-fast" },
+          7: { n: 6, col: "#ffea00", w: 4.8, cls: "bolt-anim-fast" }
+        };
+        const cfg = configs[ti] || configs[0];
+        const paths = [
+          "M40,22 L66,62 L50,74 L84,126",
+          "M182,30 L156,74 L172,88 L138,142",
+          "M32,124 L62,134 L48,154 L88,182",
+          "M188,128 L158,140 L174,160 L134,186",
+          "M86,10 L102,42 L88,52 L106,86",
+          "M148,12 L130,44 L144,56 L124,90"
+        ];
+        let out = "";
+        for (let i = 0; i < Math.min(cfg.n, paths.length); i++) {
+          const stroke = (ti === 6 && i % 2 === 1) ? "#ff00cc" : (ti === 7 && i % 2 === 1) ? "#ff3b3b" : cfg.col;
+          out += `<path class="${cfg.cls}" d="${paths[i]}" fill="none" stroke="#ffffff" stroke-width="${cfg.w + 2}" stroke-linejoin="round" opacity="0.55" style="animation-delay:${i * 0.09}s"/>`;
+          out += `<path class="${cfg.cls}" d="${paths[i]}" fill="none" stroke="${stroke}" stroke-width="${cfg.w}" stroke-linejoin="round" style="animation-delay:${i * 0.09}s"/>`;
+        }
+        return out;
+      }
+
+      function renderSwordSVG(tier, level) {
+        const ti = tierIdx(level);
+        const hue = (level * 37 + ti * 45) % 360;
+        const bladeColor = level < 38 ? `hsl(${30 + (level % 20)}, 20%, ${48 + (level % 12)}%)` :
+          level >= 263 ? `hsl(${(level * 13) % 45}, 95%, 56%)` :
+          level >= 225 ? `hsl(${(level * 29) % 360}, 95%, 60%)` :
+          `hsl(${hue}, 82%, 64%)`;
+        const guardColor = `hsl(${(hue + 40) % 360}, 78%, 50%)`;
+        const hiltColor = `hsl(${(hue + 180) % 360}, 35%, 24%)`;
+        const strokeColor = level >= 150 ? "#ffffff" : "#111827";
+        const style = level % 10;
+        const angle = 20 + ((level * 7) % 19) - 9;
+
+        const decoIcons = ["✨","⚡","🔥","💎","🌈","🐉","👑","⭐","❄️","🌀"];
+        const showDeco = level >= 38;
+        const aura = showDeco
+          ? `<text x="24" y="64" font-size="23">${decoIcons[level % decoIcons.length]}</text><text x="168" y="84" font-size="22">${decoIcons[(level + 3) % decoIcons.length]}</text>${level >= 150 ? `<circle cx="110" cy="110" r="82" fill="none" stroke="${tier.ray}" stroke-width="4" stroke-dasharray="${8 + (level%10)} 8" opacity="0.7"/>` : ""}`
+          : "";
+        const lightning = buildLightningSVG(ti, level);
+
+        const guardShape = (level % 3 === 0)
+          ? `<path d="M62 142 Q110 116 158 142 L150 158 Q110 140 70 158 Z" fill="${guardColor}" stroke="${strokeColor}" stroke-width="2.6"/>`
+          : (level % 3 === 1)
+          ? `<rect x="70" y="138" width="80" height="15" rx="6" fill="${guardColor}" stroke="${strokeColor}" stroke-width="2.6"/>`
+          : `<polygon points="110,126 156,146 110,162 64,146" fill="${guardColor}" stroke="${strokeColor}" stroke-width="2.6"/>`;
+
+        const gem = level >= 75
+          ? `<polygon points="110,136 118,146 110,156 102,146" fill="hsl(${(hue + 140) % 360}, 100%, 62%)" stroke="#fff" stroke-width="2"/>`
+          : "";
+
+        $("swordSvg").innerHTML = `${aura}${lightning}<g transform="rotate(${angle} 110 110)">${bladeShape(style, bladeColor, strokeColor, hiltColor)}${guardShape}${gem}<rect x="101" y="152" width="18" height="36" rx="4" fill="${hiltColor}" stroke="#111" stroke-width="2.5"/><circle cx="110" cy="196" r="${9 + (level % 4)}" fill="${guardColor}" stroke="#111" stroke-width="2.4"/></g>`;
+      }
+
+      // Name-matched, tier-scaled hilarious enchantments (6 languages!)
+      const FORM_EFFECTS = {
+        ko: [
+          "파리 999% 잘잡힘!", "삼겹살 버프·대파향 뿜뿜!", "막힌 변기·보스 한방에 뻥!", "적 인생을 뒤집어 놓음!",
+          "목에 걸려서 기절 5초!", "뜨거운 국물 튀김 화상!", "등짝 스매싱 치명타 폭발!", "라면 면발 절대 안 불음!",
+          "적 방어구 갈갈이 찢어버림!", "용의 방구! 전 화면 5초 기절!"
+        ],
+        en: [
+          "Flies fear you +999%!", "K-BBQ Onion Aura!", "Unclogs bosses in 1 hit!", "Flips enemy's whole life!",
+          "Stuck in throat 5s stun!", "Boiling soup splash burn!", "Mom's Slipper mega CRIT!", "Noodles never get soggy!",
+          "Shreds boss armor!", "DRAGON FART: 5s screen stun!"
+        ],
+        zh: [
+          "打苍蝇超准 +999%!", "烤肉大葱暴击光环!", "一通百通秒BOSS!", "直接把敌人翻面!",
+          "卡喉咙眩晕5秒!", "滚烫汤汁灼烧!", "老妈拖鞋超级暴击!", "泡面绝对不坨!",
+          "锯碎BOSS护甲!", "龙之臭屁!全屏晕5秒!"
+        ],
+        ja: [
+          "ハエ999%命中!", "焼肉ネギ香りバフ!", "詰まりもボスも一発!", "敵の人生をひっくり返す!",
+          "喉に刺さり5秒気絶!", "激アツ汁飛びヤケド!", "母のスリッパ超会心!", "ラーメン絶対伸びない!",
+          "防具ガリガリ粉砕!", "龍のオナラ!5秒気絶!"
+        ],
+        es: [
+          "¡Caza moscas 999%!", "¡Aura de cebolla BBQ!", "¡Destapa jefes en 1!", "¡Voltea la vida del jefe!",
+          "¡Atorado 5s stun!", "¡Quemadura de sopa!", "¡Crítico de chancla!", "¡Fideos siempre al dente!",
+          "¡Destroza armaduras!", "¡PEDO DE DRAGÓN 5s!"
+        ],
+        pt: [
+          "Mata mosca 999%!", "Aura cebola churrasco!", "Desentope chefe em 1!", "Vira a vida do inimigo!",
+          "Entalado 5s stun!", "Queimadura de sopa!", "Crítico de chinelo!", "Miojo nunca empapa!",
+          "Destrói armadura!", "PEIDO DO DRAGÃO 5s!"
+        ]
+      };
+      const STAGE_PREFIX = {
+        ko: ["[초짜]","[쓸만]","[동급]","[은급]","[금급]","[레전드]","[신화]","[우주용급]"],
+        en: ["[Noob]","[Okay]","[Bronze]","[Silver]","[Gold]","[Legend]","[Mythic]","[Cosmic]"],
+        zh: ["[菜鸟]","[不错]","[青铜]","[白银]","[黄金]","[传说]","[神话]","[宇宙龙]"],
+        ja: ["[見習]","[普通]","[銅級]","[銀級]","[金級]","[伝説]","[神話]","[宇宙龍]"],
+        es: ["[Novato]","[Ok]","[Bronce]","[Plata]","[Oro]","[Leyenda]","[Mítico]","[Cósmico]"],
+        pt: ["[Noob]","[Ok]","[Bronze]","[Prata]","[Ouro]","[Lenda]","[Mítico]","[Cósmico]"]
+      };
+      const SCORE_LABEL = { ko: "🏆 스코어", en: "🏆 Score", zh: "🏆 分数", ja: "🏆 スコア", es: "🏆 Puntos", pt: "🏆 Pontos" };
+      const LUCKY_BOOM = {
+        ko: "💥 복불복! 펑! 터졌다!!",
+        en: "💥 BOOM! RANDOM EXPLOSION!",
+        zh: "💥 随机大爆炸!!",
+        ja: "💥 ランダム大爆発!!",
+        es: "💥 ¡EXPLOSIÓN SORPRESA!",
+        pt: "💥 EXPLOSÃO SURPRESA!"
+      };
+      const LUCKY_SAVE = {
+        ko: "🛡️ 복불복 폭발 막음!",
+        en: "🛡️ Shield blocked BOOM!",
+        zh: "🛡️ 护盾挡住了大爆炸!",
+        ja: "🛡️ 盾が大爆発を阻止!",
+        es: "🛡️ ¡Escudo salvó la explosión!",
+        pt: "🛡️ Escudo salvou a explosão!"
+      };
+      function getEnchantment(level) {
+        const ti = tierIdx(level);
+        const fList = FORM_EFFECTS[lang] || FORM_EFFECTS.ko;
+        const pList = STAGE_PREFIX[lang] || STAGE_PREFIX.ko;
+        const aList = ADJ[lang] || ADJ.ko;
+        const adj = aList[Math.floor(level / 10) % aList.length];
+        const base = fList[level % 10];
+        return `${pList[ti]} ${adj} → ${base}`;
+      }
+      const GO_TXT = {
+        ko: { title: "💥 펑! 끝!!", sub: (lv, nm) => `+${lv} ${nm} 이(가) 산산조각 폭발!`, scoreK: "최종 스코어", best: (b) => `최고 기록: +${b}`, btn: "🔄 다시 도전!" },
+        en: { title: "💥 BOOM! THE END", sub: (lv, nm) => `+${lv} ${nm} exploded!`, scoreK: "FINAL SCORE", best: (b) => `BEST: +${b}`, btn: "🔄 TRY AGAIN!" },
+        zh: { title: "💥 砰! 结束!!", sub: (lv, nm) => `+${lv} ${nm} 炸碎了!`, scoreK: "最终分数", best: (b) => `最高记录: +${b}`, btn: "🔄 再来一次!" },
+        ja: { title: "💥 ドカン! 終了!!", sub: (lv, nm) => `+${lv} ${nm} が大爆発!`, scoreK: "最終スコア", best: (b) => `最高記録: +${b}`, btn: "🔄 もう一度!" },
+        es: { title: "💥 ¡PUM! FIN", sub: (lv, nm) => `¡+${lv} ${nm} explotó!`, scoreK: "PUNTOS FINALES", best: (b) => `RÉCORD: +${b}`, btn: "🔄 ¡REINTENTAR!" },
+        pt: { title: "💥 BUM! FIM", sub: (lv, nm) => `+${lv} ${nm} explodiu!`, scoreK: "PONTOS FINAIS", best: (b) => `RECORDE: +${b}`, btn: "🔄 DE NOVO!" }
+      };
+      function showGameOver(deadLv, deadName, finalScore) {
+        const g = GO_TXT[lang] || GO_TXT.ko;
+        $("goTitle").textContent = g.title;
+        $("goSub").textContent = g.sub(deadLv, deadName);
+        $("goScoreK").textContent = g.scoreK;
+        $("goScoreV").textContent = Math.floor(finalScore).toLocaleString();
+        $("goBestV").textContent = g.best(best);
+        $("goRetryBtn").textContent = g.btn;
+        $("goOverlay").classList.add("show");
+      }
+      $("goRetryBtn").addEventListener("click", () => {
+        $("goOverlay").classList.remove("show");
+        lv = 0; cash = Math.max(1000, cash); score = 0; tries = 0;
+        save(); updateUI();
+      });
+
+      function triggerExplosion() {
+        const fl = $("boomFlash");
+        fl.classList.remove("show"); void fl.offsetWidth; fl.classList.add("show");
+        const st = $("stage");
+        st.classList.remove("shake", "explode"); void st.offsetWidth; st.classList.add("explode");
+      }
+
+      function save() {
+        wr("lang", lang); wr("lv", lv); wr("cash", Math.floor(cash));
+        wr("score", Math.floor(score)); wr("tries", tries); wr("best", best);
+        wr("prot", prot); wr("use_prot", useProt ? 1 : 0);
+      }
+
+      function updateUI() {
+        const t = I18N[lang] || I18N.ko;
+        const ti = tierIdx(lv);
+        const tier = TIER_META[ti];
+        const nxtTier = TIER_META[ti + 1] || null;
+        const odds = getOdds(lv);
+
+        $("langSel").value = lang;
+        $("appTitle").textContent = t.title;
+        $("kCash").textContent = t.cash;
+        $("kScore").textContent = SCORE_LABEL[lang] || "🏆 Score";
+        $("kTries").textContent = t.tries;
+        $("kBest").textContent = t.best;
+        $("cashVal").textContent = `${t.cashPfx}${Math.floor(cash).toLocaleString()}`;
+        $("scoreVal").textContent = Math.floor(score).toLocaleString();
+        $("tryVal").textContent = tries.toLocaleString();
+        $("bestVal").textContent = `+${best}`;
+        $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+
+        const strip = $("tierStrip"); strip.innerHTML = "";
+        TIER_META.forEach((m, idx) => {
+          const d = document.createElement("div");
+          d.className = "t-pill" + (idx === ti ? " cur" : (lv > m.max ? " done" : ""));
+          d.textContent = t.tiers[idx];
+          strip.appendChild(d);
+        });
+
+        $("stage").style.borderColor = tier.badge;
+        $("lvBadge").textContent = `+${lv}`;
+        $("swordName").textContent = swordName(lv);
+        $("tierTag").textContent = `${t.tierNames[ti]} ${t.tierSuffix}`;
+        $("tierTag").style.background = tier.badge;
+        $("dexTag").textContent = t.swordIdx(lv + 1);
+
+        renderBgSVG(tier, lv);
+        renderSwordSVG(tier, lv);
+
+        const st = calcStats(lv);
+        const ench = getEnchantment(lv);
+        $("specLine").textContent = `⚔️ ATK ${st.atk.toLocaleString()} · 💥 CRIT ${st.crit}% · ⚡ SPD ${st.spd}`;
+        $("enchantLine").textContent = `✨ ${ENCH_LABEL[lang] || "Effect"}: ${ench}`;
+
+        $("progLeft").textContent = `${lv + 1} / 300`;
+        $("progRight").textContent = nxtTier ? t.next(t.tierNames[ti + 1], nxtTier.min) : t.max;
+        $("progFill").style.width = `${((lv + 1) / 300) * 100}%`;
+
+        $("lblOk").textContent = t.ok; $("lblKeep").textContent = t.keep;
+        $("lblDown").textContent = t.down; $("lblBrk").textContent = t.brk;
+        $("oOk").textContent = `${odds.ok}%`; $("oKeep").textContent = `${odds.keep}%`;
+        $("oDown").textContent = `${odds.down}%`; $("oBrk").textContent = `${odds.brk}%`;
+
+        $("protLabel").textContent = t.prot(prot, protPrice(lv).toLocaleString());
+        $("protBtn").textContent = useProt ? "ON 🛡️" : "OFF";
+        $("protBtn").className = "prot-toggle " + (useProt ? "on" : "off");
+
+        $("upgTitle").textContent = t.upg;
+        $("upgCost").textContent = lv >= MAX_LV ? "MAX!" : t.cost(upgCost(lv).toLocaleString());
+        $("sellBtn").textContent = t.sell(sellValue(lv).toLocaleString());
+        const mineGain = Math.max(500, Math.round(upgCost(Math.min(lv, 120)) * 0.9));
+        $("freeBtn").textContent = t.free(mineGain.toLocaleString());
+      }
+
+      function doUpgrade() {
+        const t = I18N[lang] || I18N.ko;
+        if (lv >= MAX_LV) { toast(t.max); return; }
+        const cost = upgCost(lv);
+        if (cash < cost) { toast(t.noCash); return; }
+
+        cash -= cost; tries += 1;
+        const oldTi = tierIdx(lv);
+        const odds = getOdds(lv);
+        const r = Math.random() * 100;
+
+        const st = $("stage"); st.classList.remove("shake", "explode"); void st.offsetWidth; st.classList.add("shake");
+
+        // Random Lucky-Boom twist (ONLY at +150 or higher! Safe zone 0~149 never explodes!)
+        if (lv >= 150 && Math.random() < 0.035) {
+          if (useProt && prot > 0) {
+            prot -= 1; score += 200 * (oldTi + 1);
+            sfx("keep"); stamp(LUCKY_SAVE[lang] || "🛡️ BLOCKED BOOM!", "#22e5ff");
+            boom(["🛡️","💨","✨"], 12);
+          } else {
+            const deadLv = lv, deadName = swordName(lv), finalScore = score + 50;
+            lv = 0; score = 0;
+            triggerExplosion(); sfx("brk");
+            stamp(LUCKY_BOOM[lang] || "💥 BOOM!", "#ff2b2b");
+            boom(["💥","🔥","💨","💣","🤯"], 26);
+            setTimeout(() => showGameOver(deadLv, deadName, finalScore), 520);
+          }
+          save(); updateUI();
+          return;
+        }
+
+        if (r < odds.ok) {
+          lv += 1; if (lv > best) best = lv;
+          const newTi = tierIdx(lv);
+          score += 100 * (newTi + 1) + lv * 10;
+          if (lv >= MAX_LV) {
+            score += 50000;
+            const winScore = score;
+            sfx("tier"); stamp(t.max, "#ffe033");
+            boom(["👑","🐉","🎉","💎","🌈","🔥"], 30);
+            const g = GO_TXT[lang] || GO_TXT.ko;
+            setTimeout(() => {
+              $("goTitle").textContent = "👑 300단계 완주!!";
+              $("goSub").textContent = `${swordName(MAX_LV)} · ${t.max}`;
+              $("goScoreK").textContent = g.scoreK;
+              $("goScoreV").textContent = Math.floor(winScore).toLocaleString();
+              $("goBestV").textContent = g.best(best);
+              $("goRetryBtn").textContent = g.btn;
+              $("goOverlay").classList.add("show");
+            }, 650);
+          } else if (newTi !== oldTi) {
+            score += 1500 * (newTi + 1);
+            sfx("tier"); stamp(t.stTier(t.tierNames[newTi]), "#ffe033");
+            boom(["🔥","👑","💎","🌈","🎉","⚡"], 22);
+            toast(t.tierMsg(t.tierNames[newTi]));
+          } else {
+            const isFartSword = lv % 10 === 9 || Math.floor(lv / 10) === 2 || Math.floor(lv / 10) === 26;
+            sfx(isFartSword ? "fart" : "ok"); stamp(t.stOk, "#22f57c"); boom(isFartSword ? ["💨","😂","✨"] : ["✨","💥","⭐"], 8);
+          }
+        } else if (r < odds.ok + odds.keep) {
+          score += 20; sfx("keep"); stamp(t.stKeep, "#64748b");
+        } else if (r < odds.ok + odds.keep + odds.down) {
+          lv = Math.max(0, lv - 1); score += 10; sfx("down"); stamp(t.stDown, "#fb923c");
+        } else {
+          if (useProt && prot > 0) {
+            prot -= 1; score += 80; sfx("keep"); stamp(t.stSave, "#22e5ff");
+          } else {
+            const deadLv = lv, deadName = swordName(lv), finalScore = score;
+            lv = 0; score = 0;
+            triggerExplosion(); sfx("brk"); stamp(t.stBrk, "#ff3b3b");
+            boom(["💥","🔥","💨","😢"], 22);
+            setTimeout(() => showGameOver(deadLv, deadName, finalScore), 520);
+          }
+        }
+        save(); updateUI();
+      }
+
+      $("upgBtn").addEventListener("click", doUpgrade);
+      $("langSel").addEventListener("change", (e) => { lang = e.target.value; save(); updateUI(); });
+      $("protBtn").addEventListener("click", () => {
+        const t = I18N[lang] || I18N.ko;
+        if (!useProt && prot <= 0) {
+          const pp = protPrice(lv);
+          if (cash < pp) { toast(t.noCash); return; }
+          cash -= pp; prot += 1; useProt = true; sfx("coin"); toast(t.protBought);
+        } else {
+          useProt = !useProt;
+        }
+        save(); updateUI();
+      });
+      $("sellBtn").addEventListener("click", () => {
+        const t = I18N[lang] || I18N.ko;
+        const val = sellValue(lv); cash += val;
+        toast(t.sold(lv, swordName(lv), val.toLocaleString()));
+        lv = 0; sfx("coin"); boom(["💵","💰","✨"], 10); save(); updateUI();
+      });
+      $("freeBtn").addEventListener("click", () => {
+        const t = I18N[lang] || I18N.ko;
+        const gain = Math.max(500, Math.round(upgCost(Math.min(lv, 120)) * 0.9));
+        cash += gain; sfx("coin"); toast(t.mined(gain.toLocaleString())); save(); updateUI();
+      });
+      $("soundBtn").addEventListener("click", () => { soundOn = !soundOn; wr("sound", soundOn ? 1 : 0); updateUI(); });
+
+      let resetArm = false;
+      $("resetBtn").addEventListener("click", () => {
+        const t = I18N[lang] || I18N.ko;
+        if (!resetArm) {
+          resetArm = true; $("resetBtn").textContent = "?"; toast(t.resetArm);
+          setTimeout(() => { resetArm = false; $("resetBtn").textContent = "🔄"; }, 3000);
+          return;
+        }
+        resetArm = false; $("resetBtn").textContent = "🔄";
+        lv = 0; cash = 1000; score = 0; tries = 0; best = 0; prot = 3; useProt = false;
+        save(); updateUI(); toast(t.resetDone);
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
